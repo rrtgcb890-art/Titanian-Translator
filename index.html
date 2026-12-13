@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101326"><meta name="description" content="Translate between English and Titanian with a growing personal dictionary.">
+<title>Titanian Translator</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171b31;--line:#2c3456;--text:#f5f6ff;--muted:#a8aecb;--a:#9d8cff;--b:#53dfc0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#29204e 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui, sans-serif;min-height:100vh}
+main{width:min(960px,92%);margin:42px auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#101326;font-weight:900;font-size:23px}.tag{color:var(--b);font-size:12px;letter-spacing:.15em;text-transform:uppercase}h1{font-size:clamp(28px,5vw,44px);margin:2px 0}.sub{color:var(--muted);margin:8px 0 24px}.panel{background:#171b31eF;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 60px #0004}.bar{display:flex;gap:12px;align-items:center;margin-bottom:14px}.bar select,button,input,textarea{font:inherit}select,textarea,input{background:#0e1225;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}textarea{resize:vertical;min-height:145px}.swap{flex:0 0 auto;border:1px solid var(--line);background:#222844;color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer}.labels{display:grid;grid-template-columns:1fr 1fr;gap:14px}.label{font-size:12px;color:var(--muted);margin:0 0 7px 3px}.result{min-height:145px;white-space:pre-wrap;overflow-wrap:anywhere;background:#0e1225;border:1px solid var(--line);border-radius:12px;padding:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button.primary{background:linear-gradient(100deg,var(--a),var(--b));color:#101326;font-weight:800;border:0;border-radius:12px;padding:12px 18px;cursor:pointer}button.secondary{background:#252b48;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 16px;cursor:pointer}.note{color:var(--muted);font-size:13px;margin:12px 2px 0}.section{margin-top:22px}.section h2{font-size:19px}.dict{display:grid;grid-template-columns:1fr 1fr;gap:10px}.word{background:#11162a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px}.word small{color:var(--muted)}.add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.footer{color:var(--muted);font-size:12px;text-align:center;margin:24px 0}@media(max-width:650px){main{margin:24px auto}.labels{grid-template-columns:1fr}.dict{grid-template-columns:1fr}.add{grid-template-columns:1fr}.bar{gap:7px}.panel{padding:14px}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo">T</div><div><div class="tag">Your language, your world</div><h1>Titanian Translator</h1></div></div><p class="sub">A growing English ↔ Titanian pocket dictionary. Add your own words as the language develops.</p></header>
+<section class="panel">
+<div class="bar"><select id="from" aria-label="Translate from"><option>English</option><option>Titanian</option></select><button class="swap" id="swap" aria-label="Swap languages">⇄</button><select id="to" aria-label="Translate to"><option>Titanian</option><option>English</option></select></div>
+<div class="labels"><div><div class="label">YOUR TEXT</div><textarea id="source" placeholder="Type a word or sentence…">Hello my friend</textarea></div><div><div class="label">TRANSLATION</div><div class="result" id="result" aria-live="polite">Hai [my] Ren</div></div></div>
+<div class="actions"><button class="primary" id="translate">Translate</button><button class="secondary" id="copy">Copy result</button><button class="secondary" id="clear">Clear</button></div>
+<p class="note">Unknown words stay in [brackets] so you can add their Titanian meanings. This is a starter dictionary, not yet a complete grammar-based translator.</p>
+</section>
+<section class="section panel"><h2>＋ Grow your dictionary</h2><p class="note">Add a word in English and its Titanian equivalent. Your additions are saved in this browser.</p><div class="add"><input id="english" placeholder="English word"><input id="titanian" placeholder="Titanian word"><button class="primary" id="add">Add word</button></div><div class="actions"><button class="secondary" id="export">Export dictionary (JSON)</button><button class="secondary" id="reset">Reset starter words</button></div></section>
+<section class="section"><h2>Starter dictionary <span id="count" class="tag"></span></h2><div class="dict" id="dictionary"></div></section>
+<p class="footer">Made for Titan • Titanian is an evolving constructed language.</p>
+</main>
+<script>
+const starter={hello:"Hai",hi:"Hai",friend:"Ren",mother:"Ama",father:"Ata",house:"Dom",water:"Lum",sun:"Sol",moon:"Lun",love:"Ava",good:"Bel",bad:"Mal",new:"Nov",big:"Tor",small:"Min",happy:"Sai",sad:"Dren",book:"Kira",food:"Fena",life:"Vira",world:"Zora",beautiful:"Elar",language:"Lira",time:"Tora",i:"Mi",you:"Ti"};
+let words={...starter};try{const saved=JSON.parse(localStorage.getItem("titanianWords")||"{}");words={...words,...saved}}catch{}
+const $=id=>document.getElementById(id);
+function translate(){const reverse=$("from").value==="Titanian";const lookup={};for(const [en,ti] of Object.entries(words))lookup[reverse?ti.toLowerCase():en.toLowerCase()]=reverse?en:ti;
+const raw=$("source").value;const output=raw.match(/[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu)||[];$("result").textContent=output.map(t=>/^[\p{L}\p{N}]+$/u.test(t)?(lookup[t.toLowerCase()]??"["+t+"]"):t).join("");}
+function render(){const entries=Object.entries(words).sort((a,b)=>a[0].localeCompare(b[0]));$("count").textContent=entries.length+" WORDS";$("dictionary").innerHTML=entries.map(([a,b])=>'<div class="word"><span>'+escapeHtml(a)+'</span><small>'+escapeHtml(b)+'</small></div>').join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$("translate").onclick=translate;$("source").addEventListener("input",translate);$("from").onchange=()=>{ $("to").value=$("from").value==="English"?"Titanian":"English";translate()};$("to").onchange=()=>{ $("from").value=$("to").value==="English"?"Titanian":"English";translate()};
+$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;const s=$("source").value;$("source").value=$("result").textContent;translate()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("result").textContent);$("copy").textContent="Copied!";setTimeout(()=>$("copy").textContent="Copy result",1400)}catch{$("copy").textContent="Select and copy result"}};
+$("clear").onclick=()=>{$("source").value="";$("result").textContent=""};
+$("add").onclick=()=>{const a=$("english").value.trim().toLowerCase(),b=$("titanian").value.trim();if(!a||!b)return alert("Enter both words first.");words[a]=b;localStorage.setItem("titanianWords",JSON.stringify(words));$("english").value="";$("titanian").value="";render();translate()};
+$("reset").onclick=()=>{if(confirm("Reset your dictionary to starter words? Your custom words will be removed.")){words={...starter};localStorage.removeItem("titanianWords");render();translate()}};
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(words,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="titanian-dictionary.json";a.click();URL.revokeObjectURL(url)};
+render();translate();
+</script></body></html>
