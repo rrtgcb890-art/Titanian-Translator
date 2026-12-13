@@ -11,10 +11,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Download V4 source project
+      - name: Download V5 universal translation source
         run: |
-          curl -fL 'https://backend.composio.dev/api/v3/sl/NWsWa9YxhR' -o /tmp/titanian-v4.zip
-          unzip -q /tmp/titanian-v4.zip -d "$GITHUB_WORKSPACE"
+          curl -fL 'https://backend.composio.dev/api/v3/sl/KBJ-V9gTp3' -o /tmp/titanian-v5.zip
+          unzip -q /tmp/titanian-v5.zip -d "$GITHUB_WORKSPACE"
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -34,7 +34,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TitanianTranslator-V4-debug-apk
+          name: TitanianTranslator-V5-universal-debug-apk
           path: TitanianTranslator-V4/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
